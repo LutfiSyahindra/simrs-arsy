@@ -6,6 +6,10 @@
         const selectLoket = document.getElementById('select-loket');
         let pusher = null;
         let channel = null;
+        let channelPanggil = null;
+        let refreshTimer = null;
+        let antrianRequest = null;
+        let reloadAntrian = false;
         let loketSaya = null; // Menyimpan nama loket aktif
         let idLoketAktif = null; // Menyimpan ID loket aktif
 
@@ -94,16 +98,23 @@
         });
 
         // === Ambil data antrian sesuai loket ===
-        function loadDataAntrian() {
-            if (!loketSaya) {
-                loadLoket();
+        function loadDataAntrian({ silent = false } = {}) {
+            if (!loketSaya) return;
+            if (antrianRequest) {
+                reloadAntrian = true;
                 return;
             }
 
-            $.get('{{ route("petugasPanggil.admisi.admisiPanggil.dataPasien") }}', {
-                loket: loketSaya
-            }, function(response) {
-                table.clear().draw();
+            const loketRequest = idLoketAktif;
+            antrianRequest = $.ajax({
+                url: '{{ route("petugasPanggil.admisi.admisiPanggil.dataPasien") }}',
+                method: 'GET',
+                data: { loket: loketSaya },
+                cache: false,
+                timeout: 10000
+            }).done(function(response) {
+                if (idLoketAktif !== loketRequest) return;
+                table.clear();
 
                 $.each(response, function(i, item) {
                     const statusBadge = item.status_panggil === 'Sudah' ?
@@ -127,8 +138,16 @@
                 $('#btn-buka-loket').hide();
                 $('#btn-tutup-loket').show();
                 table.draw(false);
-            }).fail(function() {
-                Swal.fire('Error', 'Gagal memuat data antrian.', 'error');
+            }).fail(function(xhr, status) {
+                if (!silent && status !== 'abort' && loketSaya) {
+                    Swal.fire('Error', 'Gagal memuat data antrian.', 'error');
+                }
+            }).always(function() {
+                antrianRequest = null;
+                if (reloadAntrian) {
+                    reloadAntrian = false;
+                    loadDataAntrian({ silent: true });
+                }
             });
         }
 
@@ -221,84 +240,43 @@
 
         // === Inisialisasi Pusher Listener ===
         function initPusherListener() {
-            console.log("🚀 Pusher listener diaktifkan...");
+            if (!loketSaya) return;
 
-            // Cegah listener ganda
-            if (channel && pusher) {
-                console.log("⚠️ Listener sudah aktif, lewati...");
-                return;
+            // Tetap sinkron jika broadcast gagal atau koneksi realtime terputus.
+            if (!refreshTimer) {
+                refreshTimer = setInterval(function() {
+                    if (!document.hidden) loadDataAntrian({ silent: true });
+                }, 5000);
             }
 
-            // Inisialisasi Pusher
-            pusher = new Pusher("{{ env("PUSHER_APP_KEY") }}", {
-                cluster: "{{ env("PUSHER_APP_CLUSTER") }}",
-                forceTLS: true
-            });
+            if (pusher || typeof Pusher === 'undefined') return;
+            const key = @json(config('broadcasting.connections.pusher.key'));
+            const cluster = @json(config('broadcasting.connections.pusher.options.cluster'));
+            if (!key || !cluster) return;
 
-            // Subscribe ke channel
-            channel = pusher.subscribe("antrian-admisi");
+            try {
+                pusher = new Pusher(key, { cluster, forceTLS: true });
+                channel = pusher.subscribe('antrian-admisi-V2');
+                channelPanggil = pusher.subscribe('panggilan-admisi-V2');
 
-            // Hapus binding lama kalau ada
-            channel.unbind("antrianAdmisi.created");
-
-            // Bind event baru dari server
-            channel.bind("antrianAdmisi.created", function(data) {
-                console.log("📡 Event diterima dari Pusher:", data);
-
-                // Pastikan data valid
-                const item = data?.antrian || {};
-                if (!item.id || !item.no_antrian) {
-                    console.warn("⚠️ Event diabaikan karena tidak ada ID atau nomor antrian:", item);
-                    return;
-                }
-
-                // Cek apakah data dengan nomor antrian sama sudah ada di tabel
-                let sudahAda = false;
-                table.rows().every(function() {
-                    const row = this.data();
-                    if (row[0] == item.no_antrian) {
-                        sudahAda = true;
-                        this.remove(); // hapus baris lama supaya tidak duplikat
-                    }
+                // Ambil ulang data server agar event berulang tidak menggandakan baris.
+                channel.bind('antrianAdmisi.created-V2', function() {
+                    loadDataAntrian({ silent: true });
                 });
-
-                // Tambahkan tombol panggil
-                const statusBadge = item.status_panggil === 'Sudah' ?
-                    `<span class="badge bg-success">Sudah</span>` :
-                    `<span class="badge bg-warning text-dark">${item.status_panggil ?? 'Belum'}</span>`;
-                const btnPanggil = `
-                        <button class="btn btn-info panggil-admisi" 
-                        data-id="${item.id}" 
-                        data-antrian="${item.no_antrian}"
-                        data-status="${item.status_panggil}">
-                        <i class="bi bi-soundwave"></i> Panggil
-                    </button>`;
-
-                // Tambahkan ke DataTable
-                table.row.add([
-                    item.no_antrian ?? "-",
-                    statusBadge,
-                    item.loket ?? "-",
-                    btnPanggil
-                ]).draw(false);
-
-                console.log(
-                    `✅ ${sudahAda ? 'Perbarui' : 'Tambah'} antrian ${item.no_antrian} (ID: ${item.id})`
-                );
-
-                // Notifikasi popup
-                Swal.fire({
-                    title: "Antrian Baru!",
-                    text: `Nomor antrian baru ${item.no_antrian}.`,
-                    icon: "info",
-                    timer: 2000,
-                    showConfirmButton: false
+                channelPanggil.bind('PanggilAdmisi-V2', function() {
+                    loadDataAntrian({ silent: true });
                 });
-            });
-
-            // Log koneksi
-            pusher.connection.bind("connected", () => console.log("🟢 Pusher terkoneksi"));
-            pusher.connection.bind("disconnected", () => console.warn("🔴 Pusher terputus"));
+                // Sinkronkan juga antrean yang masuk sebelum subscribe atau saat offline.
+                channel.bind('pusher:subscription_succeeded', function() {
+                    loadDataAntrian({ silent: true });
+                });
+            } catch (error) {
+                if (pusher) pusher.disconnect();
+                pusher = null;
+                channel = null;
+                channelPanggil = null;
+                console.warn('Koneksi realtime admisi belum tersedia.', error);
+            }
         }
 
         // === Tangani klik tombol Panggil ===
@@ -352,55 +330,31 @@
 
         // === Hentikan Pusher Listener ===
         function destroyPusherListener() {
-            if (channel && pusher) {
-                console.log("Pusher listener dimatikan...");
-                channel.unbind('antrianAdmisi.created'); // hapus listener
-                pusher.unsubscribe('antrian-admisi'); // keluar dari channel
-                channel = null;
-                pusher = null;
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+            reloadAntrian = false;
+            if (antrianRequest) {
+                antrianRequest.abort();
+                antrianRequest = null;
             }
+            if (channel) channel.unbind();
+            if (channelPanggil) channelPanggil.unbind();
+            if (pusher) pusher.disconnect();
+            channel = null;
+            channelPanggil = null;
+            pusher = null;
         }
 
-        // === Pusher listener untuk pemanggilan pasien ===
-        function initPanggilAdmisiListener() {
-            console.log("🎧 Mendengarkan channel panggilan-admisi...");
-
-            const pusherPanggil = new Pusher("{{ env("PUSHER_APP_KEY") }}", {
-                cluster: "{{ env("PUSHER_APP_CLUSTER") }}",
-                forceTLS: true
-            });
-
-            const channelPanggil = pusherPanggil.subscribe("panggilan-admisi");
-
-            // Tangkap event 'PanggilAdmisi'
-            channelPanggil.bind("PanggilAdmisi", function(data) {
-                console.log("📢 Pasien dipanggil:", data);
-
-                const nomor = data.nomorAntrian;
-                const loket = data.loket;
-
-                // 🔹 Cari baris dengan nomor antrian yang sama
-                table.rows().every(function() {
-                    const rowData = this.data();
-                    if (rowData[0] == nomor) {
-                        // Ubah status jadi Sudah (hijau)
-                        const statusBadge = `<span class="badge bg-success">Sudah</span>`;
-                        rowData[1] = statusBadge;
-                        rowData[2] = loket ?? '-';
-
-                        // Perbarui baris di DataTable
-                        this.data(rowData).invalidate().draw(false);
-                    }
-                });
-
-            });
-        }
-
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) loadDataAntrian({ silent: true });
+        });
+        window.addEventListener('online', function() {
+            loadDataAntrian({ silent: true });
+        });
+        window.addEventListener('beforeunload', destroyPusherListener);
 
         // === Jalankan pertama kali ===
         cekLoketAktif();
-        initPusherListener(); // untuk antrian baru
-        initPanggilAdmisiListener(); // untuk pemanggilan pasien
 
     });
 </script>

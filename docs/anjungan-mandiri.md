@@ -57,6 +57,10 @@ Hanya respons HTTP sukses dengan struktur valid ditampilkan sebagai selesai. Nom
 
 ## Pengoperasian dan verifikasi
 
+Saat loket aktif, halaman **Petugas Panggil Admisi** memperbarui antrean dan status panggilan otomatis melalui event realtime `V2`. Daftar disinkronkan kembali ketika koneksi pulih atau tab dibuka kembali. Pemeriksaan cadangan setiap 5 detik selama tab terlihat tetap mengambil antrean jika broadcast gagal; halaman tidak perlu di-refresh. Tanggal daftar antrean mengikuti Asia/Jakarta, sama dengan penerbitan nomor di anjungan.
+
 Gunakan perangkat kiosk tepercaya dan printer yang telah dikonfigurasi. Batasi akses jaringan kiosk sesuai kebutuhan operasional rumah sakit. Untuk deployment beberapa server, gunakan cache bersama yang mendukung atomic locks (database/Redis) agar alokasi nomor dan deduplikasi berlaku di semua server. Sesi menggunakan konfigurasi Laravel yang sudah ada; data formulir tidak disimpan di localStorage. UI dibersihkan setelah 120 detik tanpa aktivitas, dengan peringatan 30 detik; referensi di server berlaku 3 menit. Halaman dan respons sukses/gagal adapter memakai `Cache-Control: no-store, private`.
 
 Jalankan `php artisan test --filter=AnjunganTest` untuk memeriksa halaman, idempotensi antrean, validasi, sesi verifikasi, penolakan respons tidak lengkap, dan kontrak tiga adapter dengan HTTP fake. Test ini tidak mengakses database pasien maupun BPJS nyata. Alokasi nomor riil, broadcast, integrasi, dan cetak fisik perlu diperiksa di lingkungan uji rumah sakit.
+
+Jalankan `php artisan test --filter=AdmisiRealtimeTest` untuk memeriksa script petugas yang sudah dirender dengan nama event backend sebenarnya, event bersamaan, pemulihan koneksi, polling, dan tutup-buka loket. Pengujian ini memerlukan Node.js dan ekstensi PHP PDO SQLite; pemeriksaan tanggal menggunakan database SQLite dalam memori.

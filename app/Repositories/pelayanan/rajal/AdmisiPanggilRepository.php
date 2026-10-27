@@ -13,7 +13,7 @@ class AdmisiPanggilRepository
 
     public function getAllAdmisi()
     {
-        return admisiModel::where('tanggal', Carbon::now()->format('Y-m-d'))
+        return admisiModel::whereDate('tanggal', Carbon::today('Asia/Jakarta')->toDateString())
         ->orderBy('no_antrian')
         ->get(['id', 'no_antrian', 'status_panggil', 'loket']);
     }
