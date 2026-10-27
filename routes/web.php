@@ -69,6 +69,16 @@ Route::get('/dashboard', function () {
     return view('simrs/dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+// Patient kiosk: separate from staff login, with CSRF and per-device throttling.
+Route::prefix('anjungan')->name('anjungan.')->group(function () {
+    Route::get('/', [AnjunganController::class, 'index'])->name('index');
+    Route::post('/admisi', [AnjunganController::class, 'admisi'])->middleware('throttle:10,1,anjungan-admisi:')->name('admisi');
+    Route::post('/layanan/{service}/cari', [AnjunganController::class, 'lookup'])
+        ->whereIn('service', ['epasien', 'mjkn', 'sep'])->middleware('throttle:20,1,anjungan-lookup:')->name('lookup');
+    Route::post('/layanan/{service}/konfirmasi', [AnjunganController::class, 'confirm'])
+        ->whereIn('service', ['epasien', 'mjkn', 'sep'])->middleware('throttle:10,1,anjungan-confirm:')->name('confirm');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
