@@ -41,6 +41,7 @@ use App\Http\Controllers\simrs\master\mapping\mappingTindakanController;
 use App\Http\Controllers\simrs\master\mapping\mappingUnitController;
 use App\Http\Controllers\simrs\master\mapping\masppingController;
 use App\Http\Controllers\simrs\Pelayanan\anjungan\AnjunganController;
+use App\Http\Controllers\simrs\Pelayanan\anjungan\AnjunganEpasienQrController;
 use App\Http\Controllers\simrs\Pelayanan\display\ApotekController;
 use App\Http\Controllers\simrs\Pelayanan\display\DisplayAdmisiController;
 use App\Http\Controllers\simrs\Pelayanan\display\IgdController;
@@ -72,6 +73,12 @@ Route::get('/dashboard', function () {
 // Patient kiosk: separate from staff login, with CSRF and per-device throttling.
 Route::prefix('anjungan')->name('anjungan.')->group(function () {
     Route::get('/', [AnjunganController::class, 'index'])->name('index');
+    Route::post('/epasien/qr', [AnjunganEpasienQrController::class, 'store'])
+        ->middleware('throttle:10,1,anjungan-epasien-qr:')->name('epasien.qr.store');
+    Route::get('/epasien/qr/{id}', [AnjunganEpasienQrController::class, 'show'])->whereUuid('id')
+        ->middleware('throttle:60,1,anjungan-epasien-status:')->name('epasien.qr.show');
+    Route::delete('/epasien/qr/{id}', [AnjunganEpasienQrController::class, 'destroy'])->whereUuid('id')
+        ->middleware('throttle:20,1,anjungan-epasien-cancel:')->name('epasien.qr.destroy');
     Route::post('/admisi', [AnjunganController::class, 'admisi'])->middleware('throttle:10,1,anjungan-admisi:')->name('admisi');
     Route::post('/layanan/{service}/cari', [AnjunganController::class, 'lookup'])
         ->whereIn('service', ['epasien', 'mjkn', 'sep'])->middleware('throttle:20,1,anjungan-lookup:')->name('lookup');

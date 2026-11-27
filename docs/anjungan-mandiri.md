@@ -5,7 +5,8 @@ Halaman pasien: `/anjungan` (tanpa login petugas). Menu SIMRS yang sudah ada tet
 ## Layanan
 
 - **Antrean admisi** menggunakan `admisiService` dan tabel `anjungan_admisi` yang sudah ada. Nomor direset per tanggal Asia/Jakarta dan broadcast memakai event lama. Penguncian cache mencegah nomor bersamaan; request UUID yang sama dalam sesi yang sama mengembalikan tiket yang sama selama 10 menit.
-- **Check-in E-Pasien / MJKN** menerima kode booking, memverifikasi kunjungan, menampilkan data untuk dikonfirmasi, lalu mengirim konfirmasi ke middleware rumah sakit.
+- **Check-in E-Pasien** menampilkan QR untuk dipindai dari aplikasi E-Pasien. Server E-Pasien memesan sesi QR lalu mengirim hasil check-in dan nomor register; anjungan menampilkan bukti register yang bisa dicetak. Kontrak aplikasi/server dijelaskan di [Integrasi QR E-Pasien](epasien-qr-checkin.md). Kode booking tetap tersedia sebagai alternatif.
+- **Check-in MJKN** menerima kode booking, memverifikasi kunjungan, menampilkan data untuk dikonfirmasi, lalu mengirim konfirmasi ke middleware rumah sakit.
 - **Penerbitan SEP** memverifikasi nomor kartu 13 digit dan rujukan/surat kontrol, kemudian meminta penerbitan setelah pasien mengonfirmasi data.
 - Tersedia keypad angka, dukungan scanner USB yang mengetik kode, panduan, fullscreen, dan cetak bukti lewat dialog printer browser. Bukti SEP berupa ringkasan nomor yang diberikan middleware; bukan formulir SEP resmi BPJS.
 
@@ -13,7 +14,7 @@ Halaman pasien: `/anjungan` (tanpa login petugas). Menu SIMRS yang sudah ada tet
 
 Isi `ANJUNGAN_EPASIEN_URL`, `ANJUNGAN_MJKN_URL`, `ANJUNGAN_SEP_URL` dan pasangan `_TOKEN` di environment. URL menunjuk **middleware rumah sakit**, bukan langsung API BPJS. Tiap base URL menyediakan POST `/lookup` dan POST `/confirm`. Token dikirim sebagai `Authorization: Bearer …` hanya dari server. Gunakan HTTPS di produksi. Jalankan `php artisan config:clear` setelah perubahan konfigurasi.
 
-Tanpa konfigurasi ini, formulir tetap dapat dibuka, tetapi proses menampilkan pesan bahwa layanan belum dapat digunakan. Tidak ada data pasien, nomor SEP, atau check-in sukses yang dibuat secara simulasi. Implementasi dan pengujian langsung terhadap E-Pasien/MJKN/VClaim nyata masih membutuhkan endpoint middleware tersebut.
+Tanpa konfigurasi ini, formulir kode booking/SEP tetap dapat dibuka, tetapi proses menampilkan pesan bahwa layanan belum dapat digunakan. QR E-Pasien dapat ditampilkan; reservasi dan hasilnya memerlukan `ANJUNGAN_EPASIEN_CALLBACK_TOKEN` pada SIMRS dan server E-Pasien. Tidak ada data pasien, nomor register, nomor SEP, atau check-in sukses yang dibuat secara simulasi. Implementasi dan pengujian langsung terhadap E-Pasien/MJKN/VClaim nyata masih membutuhkan integrasi aplikasi/middleware tersebut.
 
 ### POST /lookup
 
@@ -61,6 +62,6 @@ Saat loket aktif, halaman **Petugas Panggil Admisi** memperbarui antrean dan sta
 
 Gunakan perangkat kiosk tepercaya dan printer yang telah dikonfigurasi. Batasi akses jaringan kiosk sesuai kebutuhan operasional rumah sakit. Untuk deployment beberapa server, gunakan cache bersama yang mendukung atomic locks (database/Redis) agar alokasi nomor dan deduplikasi berlaku di semua server. Sesi menggunakan konfigurasi Laravel yang sudah ada; data formulir tidak disimpan di localStorage. UI dibersihkan setelah 120 detik tanpa aktivitas, dengan peringatan 30 detik; referensi di server berlaku 3 menit. Halaman dan respons sukses/gagal adapter memakai `Cache-Control: no-store, private`.
 
-Jalankan `php artisan test --filter=AnjunganTest` untuk memeriksa halaman, idempotensi antrean, validasi, sesi verifikasi, penolakan respons tidak lengkap, dan kontrak tiga adapter dengan HTTP fake. Test ini tidak mengakses database pasien maupun BPJS nyata. Alokasi nomor riil, broadcast, integrasi, dan cetak fisik perlu diperiksa di lingkungan uji rumah sakit.
+Jalankan `php artisan test --filter=Anjungan` untuk memeriksa halaman, idempotensi antrean, validasi, sesi verifikasi, penolakan respons tidak lengkap, kontrak tiga adapter dengan HTTP fake, serta alur reservasi/hasil QR E-Pasien. Test ini tidak mengakses database pasien maupun BPJS nyata. Alokasi nomor riil, broadcast, integrasi, dan cetak fisik perlu diperiksa di lingkungan uji rumah sakit.
 
 Jalankan `php artisan test --filter=AdmisiRealtimeTest` untuk memeriksa script petugas yang sudah dirender dengan nama event backend sebenarnya, event bersamaan, pemulihan koneksi, polling, dan tutup-buka loket. Pengujian ini memerlukan Node.js dan ekstensi PHP PDO SQLite; pemeriksaan tanggal menggunakan database SQLite dalam memori.

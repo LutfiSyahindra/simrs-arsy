@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'epasien_callback_token' => env('ANJUNGAN_EPASIEN_CALLBACK_TOKEN'),
+
     // Trusted hospital middleware implementing /lookup and /confirm.
     'services' => [
         'epasien' => [

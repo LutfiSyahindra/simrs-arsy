@@ -17,6 +17,8 @@ class AnjunganTest extends TestCase
         $this->get('/anjungan')->assertOk()
             ->assertSee('Ambil Antrean')->assertSee('E-Pasien')->assertSee('MJKN')
             ->assertSee('Penerbitan')->assertSee('rs-arsy.jpeg')
+            ->assertSee('qrcodegen-v1.8.0.js')->assertSee('data-epasien-qr-url', false)
+            ->assertSee('Tampilkan QR check-in')
             ->assertHeader('Cache-Control', 'no-store, private');
         $this->get(route('pelayanan.display.anjungan'))->assertRedirect('/login');
     }
