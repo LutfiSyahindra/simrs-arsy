@@ -1,0 +1,283 @@
+:root {
+    color-scheme: light;
+    --ink: #183c39;
+    --muted: #6c807c;
+    --green: #087e6a;
+    --green-soft: #e9f5ef;
+    --border: #dfe9e4;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #f2f6f3; color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; }
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { display: inline-block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
+
+.header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 28px; border-bottom: 1px solid var(--border); background: #fff; }
+.brand, .header-tools { display: flex; align-items: center; gap: 16px; }
+.brand { min-width: 0; }
+.brand-logo { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 6px; border: 1px solid #e7eee8; border-radius: 15px; background: #fafcf9; flex-shrink: 0; }
+.logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hospital-name { margin: 0 0 4px; color: #607670; font-size: 11px; font-weight: 700; letter-spacing: 1.3px; }
+.header h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 0; font-size: clamp(24px, 1.7vw, 32px); line-height: 1.2; font-weight: 750; letter-spacing: -.7px; }
+.department { padding: 5px 10px; border: 1px solid #dcece2; border-radius: 6px; color: #3e7764; background: #f1f8f3; font-size: 11px; font-weight: 600; letter-spacing: .15px; }
+.header-tools { gap: 22px; flex-shrink: 0; }
+.display-datetime { text-align: right; }
+#display-clock { color: #154e43; font-size: 28px; line-height: 1.15; font-weight: 750; letter-spacing: -.7px; font-variant-numeric: tabular-nums; }
+#display-date { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.fullscreen-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: #44695e; cursor: pointer; transition: background .2s, border-color .2s; }
+.fullscreen-btn:hover { background: #eef7f1; border-color: #8dbba7; }
+.fullscreen-btn:focus-visible { outline: 3px solid #2b9577; outline-offset: 3px; }
+.fullscreen-btn .icon { width: 20px; height: 20px; }
+
+.pharmacy-container { width: 100%; max-width: 1920px; margin: 0 auto; padding: 20px 28px 12px; }
+.queue-box { position: relative; display: flex; align-items: center; gap: 24px; padding: 20px 24px; overflow: hidden; border: 1px solid #0e6250; border-radius: 18px; color: #fff; background: radial-gradient(ellipse at 96% 0%, #216c58 0%, transparent 65%), #104d41; box-shadow: 0 8px 22px #124a3b0c; }
+.call-intro { display: flex; align-items: center; gap: 12px; max-width: 230px; flex-shrink: 0; }
+.call-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #9cd7b52e; border-radius: 13px; background: #ffffff0b; color: #c6e7a6; flex-shrink: 0; }
+.call-icon .icon { width: 25px; height: 25px; }
+.call-label { font-size: 15px; font-weight: 650; }
+#audio-status { display: block; max-width: 180px; margin-top: 5px; color: #c0d4cb; font-size: 11px; line-height: 1.4; font-weight: 400; }
+.called-ticket { min-width: 83px; padding: 0 22px; border-right: 1px solid #ffffff24; border-left: 1px solid #ffffff24; text-align: center; flex-shrink: 0; }
+.ticket-label { display: block; margin-bottom: 3px; color: #b9d5c5; font-size: 9px; font-weight: 600; letter-spacing: 1.1px; }
+.queue-box .name { margin: 0; color: #d8edae; font-size: 38px; line-height: 1; font-weight: 750; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+.called-patient { min-width: 0; flex: 1; }
+.queue-box .number { margin: 0; color: #fff; font-size: clamp(24px, 1.8vw, 34px); line-height: 1.2; font-weight: 650; letter-spacing: -.65px; overflow-wrap: anywhere; }
+.called-patient p { display: flex; align-items: center; gap: 8px; margin: 7px 0 0; color: #c0d4cb; font-size: 12px; }
+.called-patient p .icon { width: 15px; height: 15px; }
+.service-flow { padding-left: 22px; border-left: 1px solid #ffffff24; flex-shrink: 0; }
+.flow-title { display: block; margin-bottom: 10px; color: #b8d3c6; font-size: 9px; font-weight: 600; letter-spacing: 1.4px; }
+.flow-steps { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #e4eee6; }
+.flow-steps span { display: flex; align-items: center; gap: 5px; }
+.flow-steps b { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid #9fc3b0; border-radius: 50%; color: #d6edb6; font-size: 9px; font-weight: 500; }
+.flow-steps i { width: 10px; height: 1px; background: #7d9f8f; }
+
+.section-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 2px 13px; }
+.section-intro h2 { display: flex; align-items: baseline; gap: 12px; margin: 0; color: #294f43; font-size: 16px; font-weight: 650; letter-spacing: -.2px; }
+.section-intro h2 > span { color: #819087; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+.status-legend { display: flex; gap: 18px; color: #5e756b; font-size: 10px; }
+.status-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.status-legend span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); }
+.legend-waiting { --dot: #ca8a04; }
+.legend-preparing { --dot: #1d4ed8; }
+.legend-done { --dot: #15803d; }
+
+.main-display { display: grid; gap: 16px; }
+.table-box { min-width: 0; overflow: hidden; border: 1px solid var(--category-border); border-radius: 16px; background: var(--category-surface); box-shadow: 0 3px 8px #27453803; }
+.nonracikan { --category: #087e6a; --category-soft: #dcefe4; --category-border: #b7dac8; --category-surface: #edf8f2; --category-stripe: #e4f3eb; --category-muted: #466d5b; }
+.racikan { --category: #ad5416; --category-soft: #ffead0; --category-border: #efcb9e; --category-surface: #fff7ed; --category-stripe: #fff0dd; --category-muted: #885b35; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 11px 20px; background: var(--category); color: #fff; }
+.panel-identity { display: flex; align-items: center; gap: 11px; }
+.category-icon { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffffff52; border-radius: 11px; color: #fff; background: #ffffff1f; flex-shrink: 0; }
+.category-icon .icon { width: 23px; height: 23px; }
+.panel-heading h2 { margin: 0; color: #fff; font-size: 18px; line-height: 1.15; font-weight: 750; letter-spacing: .6px; }
+.panel-identity p { margin: 4px 0 0; color: #fff; font-size: 10px; }
+.panel-count { padding: 6px 11px; border: 1px solid #ffffff52; border-radius: 7px; color: #fff; background: #00000014; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.table-container { overflow-x: auto; }
+.queue-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.queue-table th { height: 38px; padding: 8px; border-top: 1px solid var(--category-border); border-bottom: 1px solid var(--category-border); background: var(--category-soft); color: var(--category-muted); font-size: 12px; line-height: 1.25; font-weight: 600; text-align: center; }
+.queue-table th:nth-child(1) { width: 6%; }
+.queue-table th:nth-child(2) { width: 24%; text-align: left; }
+.queue-table th:nth-child(3), .queue-table th:nth-child(4), .queue-table th:nth-child(5), .queue-table th:nth-child(6) { width: 13%; }
+.queue-table th:nth-child(7) { width: 18%; }
+.stage-number { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border: 1px solid var(--category-border); border-radius: 50%; color: var(--category); background: var(--category-surface); font-size: 9px; font-weight: 500; }
+.estimate-heading .icon { width: 16px; height: 16px; margin-right: 3px; color: currentColor; }
+.queue-table td { padding: 10px 8px; border-bottom: 1px solid var(--category-border); color: #334c42; font-size: clamp(16px, 1.1vw, 21px); line-height: 1.3; font-weight: 600; text-align: center; vertical-align: middle; }
+.queue-table tbody tr:nth-child(even) { background: var(--category-stripe); }
+.queue-table tbody tr:last-child td { border-bottom: 0; }
+.queue-table td.patient-name { text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.ticket-chip { display: inline-block; min-width: 43px; padding: 5px 6px; border: 1px solid var(--category); border-radius: 8px; background: var(--category); color: #fff; font-size: 18px; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; }
+.queue-table td.process-time { font-variant-numeric: tabular-nums; font-weight: 550; letter-spacing: .1px; }
+.queue-table td.time-estimated { border-left: 1px solid #bfd6f5; border-right: 1px solid #bfd6f5; background: #eff6ff; }
+.queue-table td.time-handed.process-time { border-left: 1px solid #a7dcb6; border-right: 1px solid #a7dcb6; background: #f0fdf4; }
+.estimate-badge, .handover-badge { display: inline-block; max-width: 100%; padding: 6px 8px; border: 1px solid #7aa7df; border-radius: 8px; color: #153e75; background: #cfe2ff; font-size: clamp(17px, 1.25vw, 23px); line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .3px; }
+.handover-badge { border-color: #72bf89; color: #166534; background: #bbf7d0; }
+.estimate-unrecorded, .handover-unrecorded { border-color: #cbd5e1; color: #526477; background: #e9eef5; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.queue-table td.unrecorded { color: #748379; font-size: 13px; font-weight: 400; }
+.queue-table td.service-status { background: #ffffff80; }
+.status-badge { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 34px; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; box-shadow: 0 2px 4px #183c3914; font-size: 14px; line-height: 1.25; font-weight: 750; }
+.status-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.status-menunggu { border-color: #ca8a04; color: #713f12; background: #facc15; }
+.status-diproses { border-color: #1e40af; color: #fff; background: #1d4ed8; }
+.status-selesai { border-color: #166534; color: #fff; background: #15803d; }
+.queue-table .empty-state { height: 90px; padding: 22px 10px; color: var(--category-muted); font-size: 15px; font-weight: 400; }
+.panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px; border-top: 1px solid var(--category-border); color: var(--category-muted); background: var(--category-soft); font-size: 10px; line-height: 1.3; }
+.page-info { color: var(--category-muted); }
+.refresh-info::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: var(--category); vertical-align: middle; }
+.refresh-info.refresh-error { color: #b25935; }
+.refresh-error::before { background: #c97946; }
+.display-note { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding: 0 3px; color: #86968b; font-size: 10px; line-height: 1.4; }
+.display-note > .icon { width: 14px; height: 14px; }
+.display-note p { margin: 0; }
+.display-note > span { margin-left: auto; color: #7e9284; white-space: nowrap; }
+.queue-table tbody tr { animation: row-appear .25s ease-out; }
+@keyframes row-appear { from { opacity: .45; } to { opacity: 1; } }
+
+@media (min-width: 1600px) {
+    .header { padding: 16px 36px; }
+    .pharmacy-container { padding: 22px 36px 16px; }
+    .queue-box { padding: 22px 26px; }
+    .call-label { font-size: 17px; }
+    #audio-status { font-size: 12px; }
+    .called-patient p { font-size: 14px; }
+    .flow-steps { font-size: 12px; }
+    .flow-title { font-size: 10px; }
+    .panel-heading h2 { font-size: 20px; }
+    .panel-identity p { font-size: 11px; }
+    .panel-count { font-size: 14px; }
+    .queue-table th { height: 42px; font-size: 14px; }
+    .queue-table td { padding: 11px 9px; }
+    .ticket-chip { min-width: 47px; font-size: 21px; }
+    .status-badge { padding: 8px 11px; font-size: 16px; }
+    .queue-table td.unrecorded { font-size: 14px; }
+    .panel-footer { font-size: 11px; }
+    .display-note { font-size: 11px; }
+}
+
+@media (max-height: 1000px) and (min-width: 901px) {
+    .header { padding: 11px 24px; }
+    .brand-logo { width: 46px; height: 46px; border-radius: 13px; }
+    .header h1 { font-size: 24px; }
+    .hospital-name { font-size: 10px; }
+    #display-clock { font-size: 25px; }
+    .pharmacy-container { padding: 12px 24px 8px; }
+    .queue-box { gap: 20px; padding: 14px 20px; border-radius: 15px; }
+    .call-intro { max-width: 205px; }
+    .call-icon { width: 37px; height: 37px; border-radius: 11px; }
+    .call-label { font-size: 13px; }
+    #audio-status { font-size: 10px; }
+    .queue-box .name { font-size: 32px; }
+    .queue-box .number { font-size: 24px; }
+    .called-patient p { font-size: 10px; }
+    .called-ticket { padding: 0 17px; }
+    .service-flow { padding-left: 15px; }
+    .flow-steps { gap: 5px; font-size: 9px; }
+    .section-intro { padding: 12px 2px 10px; }
+    .section-intro h2 { font-size: 14px; }
+    .main-display { gap: 12px; }
+    .panel-heading { min-height: 50px; padding: 8px 16px; }
+    .category-icon { width: 32px; height: 32px; border-radius: 9px; }
+    .category-icon .icon { width: 20px; height: 20px; }
+    .panel-heading h2 { font-size: 16px; }
+    .panel-identity p { margin-top: 3px; font-size: 9px; }
+    .panel-count { padding: 5px 9px; font-size: 11px; }
+    .queue-table th { height: 33px; padding: 6px; font-size: 12px; }
+    .queue-table td { padding: 8px 7px; font-size: 17px; }
+    .estimate-badge, .handover-badge { padding: 5px 7px; font-size: 18px; }
+    .estimate-unrecorded, .handover-unrecorded { font-size: 12px; }
+    .ticket-chip { min-width: 39px; padding: 4px 5px; font-size: 17px; }
+    .status-badge { min-height: 32px; padding: 6px 8px; font-size: 13px; }
+    .panel-footer { padding: 6px 16px; }
+    .display-note { margin-top: 10px; }
+}
+
+@media (max-width: 1150px) {
+    .service-flow { display: none; }
+    .header h1 { gap: 10px; }
+    .status-legend { gap: 10px; }
+    .section-intro h2 > span { display: none; }
+    .stage-number { display: none; }
+}
+
+@media (max-width: 900px) {
+    .header { padding: 12px 16px; gap: 12px; }
+    .brand { gap: 10px; }
+    .brand-logo { width: 44px; height: 44px; border-radius: 11px; }
+    .hospital-name { max-width: 240px; font-size: 9px; letter-spacing: .5px; }
+    .header h1 { font-size: 22px; }
+    .department { display: none; }
+    .header-tools { gap: 10px; }
+    #display-clock { font-size: 19px; }
+    #display-date { max-width: 140px; font-size: 10px; }
+    .fullscreen-btn { width: 34px; height: 34px; border-radius: 10px; }
+    .pharmacy-container { padding: 14px; }
+    .queue-box { flex-wrap: wrap; gap: 14px; padding: 17px; }
+    .call-intro { width: 100%; max-width: none; }
+    .call-icon { width: 34px; height: 34px; border-radius: 10px; }
+    .call-label { font-size: 13px; }
+    #audio-status { display: inline; margin: 0 0 0 10px; font-size: 10px; }
+    .called-ticket { min-width: 60px; padding: 0 16px 0 0; border-left: 0; }
+    .queue-box .name { font-size: 34px; }
+    .queue-box .number { font-size: 24px; }
+    .called-patient p { font-size: 11px; }
+    .section-intro { padding: 16px 0 12px; }
+    .section-intro h2 { font-size: 15px; }
+    .status-legend { display: none; }
+    .panel-heading { padding: 11px 12px; gap: 8px; }
+    .panel-identity { gap: 8px; }
+    .panel-heading h2 { font-size: 16px; }
+    .panel-identity p { font-size: 9px; }
+    .category-icon { width: 34px; height: 34px; }
+    .panel-count { padding: 5px 7px; font-size: 10px; white-space: normal; text-align: right; }
+    .queue-table { min-width: 850px; }
+    .panel-footer { gap: 6px; padding: 8px 12px; flex-wrap: wrap; }
+    .display-note { flex-wrap: wrap; align-items: flex-start; font-size: 10px; }
+    .display-note p { flex: 1; }
+    .display-note > span { width: 100%; margin: 0 0 0 21px; }
+}
+
+@media (max-width: 480px) {
+    .header { padding: 10px 12px; }
+    .brand-logo { width: 37px; height: 37px; padding: 4px; }
+    .hospital-name { max-width: 165px; font-size: 8px; letter-spacing: .1px; }
+    .header h1 { font-size: 19px; }
+    .header-tools { gap: 7px; }
+    #display-clock { font-size: 15px; letter-spacing: -.4px; }
+    #display-date { display: none; }
+    .fullscreen-btn { width: 28px; height: 28px; border-radius: 8px; }
+    .fullscreen-btn .icon { width: 16px; height: 16px; }
+    #audio-status { display: block; margin: 3px 0 0; }
+    .call-label { font-size: 12px; }
+    .queue-box .number { font-size: 21px; }
+    .called-patient p { font-size: 10px; }
+}
+
+/* Budget for five rows per card; shorter pages use only their content height. */
+@media (min-width: 901px) {
+    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 640px; }
+    .header { flex-shrink: 0; padding: 8px 24px; }
+    .brand-logo { width: clamp(36px, 5vh, 48px); height: clamp(36px, 5vh, 48px); }
+    .hospital-name { font-size: 9px; }
+    .header h1 { font-size: clamp(20px, 2.8vh, 28px); }
+    #display-clock { font-size: clamp(20px, 3vh, 28px); }
+    #display-date { font-size: 10px; }
+    .pharmacy-container { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; flex: 1; min-height: 0; padding: 8px 24px; }
+    .queue-box { gap: 16px; padding: clamp(6px, 1vh, 12px) 16px; border-radius: 14px; }
+    .call-icon { width: 32px; height: 32px; }
+    .call-label { font-size: 13px; }
+    #audio-status { margin-top: 3px; font-size: 10px; }
+    .queue-box .name { font-size: 30px; }
+    .queue-box .number { font-size: clamp(20px, 2.7vh, 28px); }
+    .called-patient p { margin-top: 4px; font-size: 10px; }
+    .section-intro { padding: 8px 2px; }
+    .section-intro h2 { font-size: 14px; }
+    .main-display { display: flex; flex-direction: column; min-height: 0; gap: 8px; container-type: size; }
+    .table-box { display: flex; flex: 0 0 auto; flex-direction: column; min-height: 0; }
+    .panel-heading { flex: 0 0 46px; min-height: 46px; padding: 5px 14px; }
+    .panel-heading h2 { font-size: clamp(15px, 2vh, 19px); }
+    .panel-identity p { margin-top: 2px; font-size: 9px; }
+    .category-icon { width: 28px; height: 28px; border-radius: 8px; }
+    .category-icon .icon { width: 19px; height: 19px; }
+    .panel-count { padding: 4px 8px; font-size: 11px; }
+    .table-container { flex: 0 0 auto; min-height: 0; overflow: auto; }
+    .queue-table { --queue-row-height: clamp(22px, calc((100cqh - 216px) / 10), 56px); }
+    .queue-table th { height: 34px; padding: 3px 6px; font-size: clamp(10px, 1.6vh, 13px); }
+    .queue-row { height: var(--queue-row-height); }
+    .queue-table td { padding: 2px 6px; font-size: clamp(12px, calc(var(--queue-row-height) * .4), 21px); line-height: 1.1; }
+    .patient-label { display: -webkit-box; max-height: calc(var(--queue-row-height) - 4px); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .ticket-chip { min-width: 32px; padding: 3px 4px; font-size: clamp(12px, calc(var(--queue-row-height) * .42), 21px); line-height: 1; }
+    .estimate-badge, .handover-badge { padding: clamp(1px, calc((var(--queue-row-height) - 24px) * .15), 4px) 5px; font-size: clamp(13px, calc(var(--queue-row-height) * .46), 22px); line-height: 1.1; }
+    .queue-table td.unrecorded, .estimate-unrecorded, .handover-unrecorded { font-size: clamp(10px, calc(var(--queue-row-height) * .3), 13px); }
+    .status-badge { min-height: min(30px, calc(var(--queue-row-height) - 6px)); padding: 2px 6px; font-size: clamp(10px, calc(var(--queue-row-height) * .33), 15px); line-height: 1.15; }
+    .queue-table .empty-state { height: var(--queue-row-height); padding: 4px 8px; }
+    .panel-footer { flex: 0 0 22px; gap: 8px; padding: 4px 14px; font-size: 10px; line-height: 1.2; }
+    .display-note { margin-top: 6px; font-size: 10px; }
+}
+
+@media (min-width: 901px) and (max-height: 700px) {
+    .patient-label { display: block; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .queue-table tbody tr { animation: none; }
+    .fullscreen-btn { transition: none; }
+}

@@ -86,6 +86,15 @@ Route::prefix('anjungan')->name('anjungan.')->group(function () {
         ->whereIn('service', ['epasien', 'mjkn', 'sep'])->middleware('throttle:10,1,anjungan-confirm:')->name('confirm');
 });
 
+// Pharmacy monitors can load the display, queue data, and call acknowledgments without staff login.
+Route::prefix('simrs/pelayanan/display')->group(function () {
+    Route::get('/display/apotek', [ApotekController::class, 'index'])->name('pelayanan.display.apotek');
+    Route::get('/display/panggil-apotek', [ApotekController::class, 'panggilAntrean'])->name('pelayanan.display.panggilapotek');
+    Route::put('/display/update-apotek', [ApotekController::class, 'updateAntrean'])->name('pelayanan.display.updateapotek');
+    Route::get('/display/nonracikan', [ApotekController::class, 'dataNonracikan'])->name('pelayanan.display.nonracikan');
+    Route::get('/display/racikan', [ApotekController::class, 'dataracikan'])->name('pelayanan.display.racikan');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -131,13 +140,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/display/kasir-ws', [KasirController::class, 'index'])->name('pelayanan.display.kasir');
         Route::get('/display/anjungan', [AnjunganController::class, 'index'])->name('pelayanan.display.anjungan');
         Route::get('/display/igd', [IgdController::class, 'index'])->name('pelayanan.display.igd');
-
-        // Display Apotek
-        Route::get('/display/apotek', [ApotekController::class, 'index'])->name('pelayanan.display.apotek');
-        Route::get('/display/panggil-apotek', [ApotekController::class, 'panggilAntrean'])->name('pelayanan.display.panggilapotek');
-        Route::put('/display/update-apotek', [ApotekController::class, 'updateAntrean'])->name('pelayanan.display.updateapotek');
-        Route::get('/display/nonracikan', [ApotekController::class, 'dataNonracikan'])->name('pelayanan.display.nonracikan');
-        Route::get('/display/racikan', [ApotekController::class, 'dataracikan'])->name('pelayanan.display.racikan');
 
         // Display Admisi
         Route::get('/display/admisi', [DisplayAdmisiController::class, 'index'])->name('pelayanan.display.admisi');
